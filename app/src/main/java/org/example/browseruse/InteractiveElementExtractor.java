@@ -58,11 +58,22 @@ public final class InteractiveElementExtractor {
                 return modalCandidates.length > 0 ? modalCandidates[0] : null;
               }
 
+              // 全ページの要素に一度だけ ID を振る（モーダル検出前）
+              const allCandidates = Array.from(document.querySelectorAll(selectors));
+              let globalIndex = 1;
+              for (const candidate of allCandidates) {
+                if (!candidate.hasAttribute('data-browseruse-id')) {
+                  candidate.setAttribute('data-browseruse-id', String(globalIndex++));
+                }
+              }
+
+              // モーダルを検出
               const modalRoot = activeModalRoot();
               const scope = modalRoot || document;
+              
+              // スコープ内の要素のみ抽出・フィルタリング
               const rawElements = Array.from(scope.querySelectorAll(selectors));
               const elements = [];
-              let index = 1;
 
               for (const element of rawElements) {
                 if (!isVisible(element)) {
@@ -81,8 +92,8 @@ public final class InteractiveElementExtractor {
                   continue;
                 }
 
-                const agentId = String(index++);
-                element.setAttribute('data-browseruse-id', agentId);
+                // 既に振られた ID を使用（新しく振り直さない）
+                const agentId = element.getAttribute('data-browseruse-id');
                 elements.push({
                   index: Number(agentId),
                   tagName,

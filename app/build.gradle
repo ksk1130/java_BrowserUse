@@ -33,6 +33,13 @@ application {
     mainClass = 'org.example.App'
 }
 
+tasks.register('runSampleServer', JavaExec) {
+    group = 'application'
+    description = 'Runs the embedded sample server in a separate process.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'org.example.SampleServerApp'
+}
+
 test {
     useJUnit()
 }

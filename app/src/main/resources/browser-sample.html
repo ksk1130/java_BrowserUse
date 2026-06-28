@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrowserUse Sample UI</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2rem;
+      background: #f7f7f7;
+      color: #222;
+    }
+    .card {
+      background: white;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    label, select, input, button {
+      font-size: 1rem;
+      margin-top: 0.5rem;
+      display: block;
+    }
+    select, input, button {
+      padding: 0.6rem;
+      border-radius: 6px;
+      border: 1px solid #bbb;
+      width: 100%;
+      max-width: 320px;
+    }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      cursor: pointer;
+      width: auto;
+      min-width: 180px;
+      margin-top: 1rem;
+    }
+    .hint {
+      color: #666;
+      margin-top: 0.5rem;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 10px;
+      width: min(92vw, 420px);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+    }
+    .popup {
+      margin-top: 1rem;
+      padding: 1rem;
+      border: 2px solid #f59e0b;
+      background: #fffbeb;
+      border-radius: 8px;
+      color: #92400e;
+      max-width: 320px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Dropdown / Modal / Popup Sample</h1>
+    <p class="hint">この画面ではドロップダウン、モーダル、ポップアップの操作を試せます。</p>
+
+    <label for="category">カテゴリを選択</label>
+    <select id="category" name="category">
+      <option value="">選択してください</option>
+      <option value="news">ニュース</option>
+      <option value="docs">ドキュメント</option>
+      <option value="support">サポート</option>
+    </select>
+
+    <button id="openModalBtn" type="button">詳細モーダルを開く</button>
+    <button id="showPopupBtn" type="button">ポップアップを表示</button>
+
+    <div id="popup" class="popup" role="status" aria-live="polite">
+      ポップアップボタンを押すと新しいウィンドウが開きます。
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle">モーダルダイアログ</h2>
+      <p>この中に別のドロップダウンがあります。</p>
+
+      <label for="plan">プランを選択</label>
+      <select id="plan" name="plan">
+        <option value="basic">Basic</option>
+        <option value="pro">Pro</option>
+        <option value="enterprise">Enterprise</option>
+      </select>
+
+      <button id="closeModalBtn" type="button">閉じる</button>
+    </div>
+  </div>
+
+  <script>
+    const openModalBtn = document.getElementById('openModalBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const showPopupBtn = document.getElementById('showPopupBtn');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const popup = document.getElementById('popup');
+
+    openModalBtn.addEventListener('click', () => {
+      modalBackdrop.style.display = 'flex';
+      modalBackdrop.setAttribute('aria-hidden', 'false');
+    });
+
+    closeModalBtn.addEventListener('click', () => {
+      modalBackdrop.style.display = 'none';
+      modalBackdrop.setAttribute('aria-hidden', 'true');
+    });
+
+    showPopupBtn.addEventListener('click', () => {
+      const popupWindow = window.open('', 'samplePopup', 'width=480,height=320,left=200,top=200');
+      if (popupWindow) {
+        popupWindow.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>Popup Window</title><style>body{font-family:Arial,sans-serif;padding:20px;}label,input{display:block;margin-top:8px;}button{margin-top:12px;padding:8px 12px;}</style></head><body><h2>ポップアップウィンドウ</h2><p>入力して送信すると親ウィンドウに値が返ります。</p><form id="popupForm"><label for="popupInput">入力: <input id="popupInput" type="text" name="value"></label><button type="submit">送信して閉じる</button></form><button id="closeBtn" type="button">閉じる</button><script>const form=document.getElementById('popupForm');form.addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('popupInput').value;if(window.opener && !window.opener.closed){window.opener.postMessage({popupValue:v}, '*');}window.close();});document.getElementById('closeBtn').addEventListener('click',()=>window.close());<\/script></body></html>`);
+        popupWindow.document.close();
+        popup.textContent = 'ポップアップウィンドウを開きました。';
+      } else {
+        popup.textContent = 'ポップアップがブロックされました。ブラウザ設定を確認してください。';
+      }
+    });
+
+    window.addEventListener('message', (e) => {
+      if (e.data && typeof e.data.popupValue !== 'undefined') {
+        popup.textContent = 'ポップアップから: ' + e.data.popupValue;
+      }
+    });
+  </script>
+</body>
+</html>
